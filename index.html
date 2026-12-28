@@ -99,7 +99,7 @@ h1{font-size:clamp(40px,min(6vw,11svh),96px);line-height:1}.dice .btn{margin-top
 <section class="huellas" id="huellas" aria-label="Huellas de quienes ayudaron"><p class="demo" hidden>Vista de ejemplo: estos nombres no son donantes&nbsp;reales</p><ul></ul></section></main>
 <footer class="muestra" style="padding-bottom:40px"><p><a href="https://www.instagram.com/huellitascj/" target="_blank" rel="noopener">Instagram</a> · <a href="https://wa.me/573136859730" target="_blank" rel="noopener">WhatsApp</a></p>Muestra privada para Huellitas Callejeras</footer>
 <aside class="barra fuera" id="barra" aria-label="Tu aporte"><div class="mini" id="mini"><img src="img/mini-atras.webp" alt=""><span id="dentro"></span><img class="f" src="img/mini-frente.webp" alt=""></div><div aria-live="polite"><b id="tot">Tu aporte</b><small id="lista"></small></div><button class="btn" id="manda">Donar</button></aside>
-<script src="dona.js"></script><script src="videos.js"></script><script>
+<script src="dona.js?v=2"></script><script src="videos.js"></script><script>
 /* precios: se cambian solo aquí */
 const LATA=17000,P={camiseta:[65000,'camiseta Team Rescatados','camisetas Team Rescatados','camiseta','camisetas','img/set-camiseta.webp'],velitas:[35000,'paquete de 4 velitas','paquetes de 4 velitas','paquete de velitas','paquetes de velitas','img/set-velitas.webp']},N={camiseta:0,velitas:0};
 const $=s=>document.querySelector(s),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,movil=matchMedia('(max-width:760px)'),hay=()=>Object.keys(N).filter(k=>N[k]),total=()=>hay().reduce((a,k)=>a+N[k]*P[k][0],0);
