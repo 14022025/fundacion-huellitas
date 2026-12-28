@@ -13,73 +13,70 @@
   const REVES = svg('reves', `<g fill="#f3eef0" stroke="#f3eef0" stroke-width="24" stroke-linejoin="round">${F}${R}</g>`);
   const HUECO = svg('fig', `<g fill="none" stroke="#e77fa3" stroke-width="3" stroke-dasharray="9 9" stroke-linecap="round">${L}</g>`);
   const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // --- la lámina: un solo WebGL dibuja el sticker enrollado sobre un cilindro, con su sombra, su canto y su brillo ---
-  const AN = 230, AL = 222, MAR = .3; let G = null, LETRA = 0;
-  const motor = () => { if (G !== null) return G; const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }); if (!gl) return G = false;
-    const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
-    const FS = `precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 B,D;uniform float M,S,R,H,W,P;const float PI=3.14159265;
-vec4 t(vec2 p){vec2 u=(p+.06)/(B+.12);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec4(0.);return texture2D(T,u);}
-float som(vec2 p,float r){float s=0.;for(int i=0;i<20;i++){float f=float(i),a=f*2.39996;s+=t(p+r*sqrt((f+.5)/20.)*vec2(cos(a),sin(a))).a;}return s/20.;}
-vec4 enc(vec4 a,vec4 b){return b+a*(1.-b.a);}
-vec4 cara(vec2 p){vec4 c=t(p);if(c.a<.01)return vec4(0.);float e=t(p-vec2(.006,.008)).a-t(p+vec2(.006,.008)).a;c.rgb+=c.a*(e<0.?e*.13:e*.05);
- float w=dot(p,normalize(vec2(.8,.6)));float b=smoothstep(.16,0.,abs(w-.30))*.09+smoothstep(.05,0.,abs(w-.47))*.05+smoothstep(.12,0.,abs(w-W*1.7+.2))*.32*step(W,.999);c.rgb=mix(c.rgb,vec3(c.a),b);return c;}
-void main(){vec2 p=v*(B+2.*M)-M;p=(p-B*.5)/(1.+H*.16)+B*.5;float u=dot(p,D)-S;vec2 l=vec2(.45,.9);vec4 o=vec4(0.);
- // sombra en el papel de lo ya pegado: pegadita, como un vinilo
- float al=H;if(u<R*1.2){float s=som(p-l*(.007+al*.09),.014+al*.10)*mix(.34,.2,al);float corte=mix(smoothstep(R*1.2,-.02,u),1.,0.);o=enc(o,vec4(vec3(.24,.10,.16)*s,s)*corte);}
- if(u<=0.)o=enc(o,cara(p));
- // sombra que hace la hoja levantada
- vec2 q=p-l*R*.75;float uq=dot(q,D)-S;if(uq<R*1.35){float a=uq<0.?PI*R-uq:R*(PI-asin(min(1.,uq/R)));float s=som(q+D*(a-uq),R*.55+.01)*.36*smoothstep(R*1.35,R*.5,uq);s*=smoothstep(0.,.06,P);o=enc(o,vec4(vec3(.24,.10,.16)*s,s));}
- // parte que sube: se ve la cara
- if(u>0.&&u<R){float a=R*asin(u/R);vec4 c=cara(p+D*(a-u));float n=cos(a/R);c.rgb*=mix(.66,1.,n);o=enc(o,c);}
- // el reverso, ya volteado
- if(u<R){float a=u<0.?PI*R-u:R*(PI-asin(u/R));vec4 c=t(p+D*(a-u));if(c.a>.01){float z=u<0.?1.:cos(asin(u/R));float luz=u<0.?mix(.93,1.,smoothstep(0.,-.35,u)):mix(.62,.93,pow(z,.7));float br=smoothstep(.34,0.,abs(u/R-.42))*.5;vec3 k=vec3(.985,.962,.955)*luz;k=mix(k,vec3(1.),br);
-  float e=t(p+D*(a-u)-vec2(.007)).a;k*=mix(.9,1.,e);o=enc(o,vec4(k*c.a,c.a));}}
- gl_FragColor=o;}`;
-    const pr = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(x)); return G = false; } gl.attachShader(pr, x); }
-    gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    const u = {}; for (const n of ['B', 'D', 'M', 'S', 'R', 'H', 'W', 'P']) u[n] = gl.getUniformLocation(pr, n); cv.addEventListener('webglcontextlost', () => { G = false; }); return G = { cv, gl, u, de: null }; };
+  const AN = 230, AL = 222; let LETRA = 0;
   // dibujo del sticker con el nombre, plano
   const cara2d = (d, w) => { const n = d.querySelector('b').textContent, llave = n + '|' + w + '|' + LETRA; if (d._llave === llave) return d._tex; const m = w * .06, c = d._tex = document.createElement('canvas'); d._llave = llave; c.width = Math.round(w + 2 * m); c.height = Math.round(w * AL / AN + 2 * m); const x = c.getContext('2d'), e = w / AN; x.setTransform(e, 0, 0, e, m + 4 * e, m + 12 * e); x.lineJoin = 'round';
     const F = D.map(q => new Path2D(q[0])), E = new Path2D(); E.ellipse(111, 88, 62, 42, 0, 0, 7); x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 24; [...F, E].forEach(q => { x.fill(q); x.stroke(q); }); x.fillStyle = '#ff98bf'; F.forEach(q => x.fill(q)); x.strokeStyle = '#ff4a8b'; x.lineWidth = 3.6; D.forEach(q => x.stroke(new Path2D(q[1])));
-    const P = n.split(/\s+/).filter(Boolean), AM = 108, HM = 74; let t = 19, L; const parte = max => { const R = []; let l = ''; for (const p of P) { const s = l ? l + ' ' + p : p; if (l && x.measureText(s).width > max) { R.push(l); l = p; } else l = s; } if (l) R.push(l); return R; }, ancho = R => Math.max(0, ...R.map(l => x.measureText(l).width));
-    for (; t > 7; t -= .5) { x.font = `600 ${t}px Inter,system-ui,sans-serif`; L = parte(AM); if (ancho(L) <= AM && (L.length < 3 || x.measureText(L[0]).width <= 74) && L.length * t * 1.18 <= HM) break; } for (let a = AM; a > 20; a -= 4) { const R = parte(a); if (R.length > L.length || ancho(R) > a) break; L = R; }
+    const P = n.split(/\s+/).filter(Boolean), AM = 96, HM = 74; let t = 14.5, L; const parte = max => { const R = []; let l = ''; for (const p of P) { const s = l ? l + ' ' + p : p; if (l && x.measureText(s).width > max) { R.push(l); l = p; } else l = s; } if (l) R.push(l); return R; }, ancho = R => Math.max(0, ...R.map(l => x.measureText(l).width));
+    for (; t > 7; t -= .5) { x.font = `600 ${t}px Inter,system-ui,sans-serif`; L = parte(AM); if (ancho(L) <= AM && (L.length < 3 || x.measureText(L[0]).width <= 70) && L.length * t * 1.18 <= HM) break; } for (let a = AM; a > 20; a -= 4) { const R = parte(a); if (R.length > L.length || ancho(R) > a) break; L = R; }
     x.fillStyle = '#8a0c38'; x.textAlign = 'center'; x.textBaseline = 'middle'; L.forEach((l, i) => x.fillText(l, 111, 146 + (i - (L.length - 1) / 2) * t * 1.18)); return c; };
-  // k: cuánto va pegado (0 a 1) · r: radio de la curva · alto: qué tan lejos está del papel
-  const lamina = (d, { k, r, dir, alto, brillo }) => { const g = motor(); if (!g || !d.offsetWidth) return false; const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(d.offsetWidth * dpr), tx = cara2d(d, w), { gl, u, cv } = g, b = AL / AN; let c = d.querySelector('.lam'); if (!c) { c = document.createElement('canvas'); c.className = 'lam'; c.setAttribute('aria-hidden', 'true'); d.append(c); d.classList.add('gl'); }
-    const W = Math.round(w * (1 + 2 * MAR)), H = Math.round(w * (b + 2 * MAR)); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; c.style.cssText = `left:${-MAR * 100}%;top:${-MAR / b * 100}%;width:${(1 + 2 * MAR) * 100}%;height:${(1 + 2 * MAR / b) * 100}%`; } if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H);
-    if (g.de !== tx) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tx); g.de = tx; } const L = Math.hypot(...dir), dx = dir[0] / L, dy = dir[1] / L, fin = dx + dy * b, s = -.02 + (fin + .06 + r) * k;
-    gl.uniform2f(u.B, 1, b); gl.uniform2f(u.D, dx, dy); gl.uniform1f(u.M, MAR); gl.uniform1f(u.S, k >= 1 ? 9 : s); gl.uniform1f(u.R, r); gl.uniform1f(u.H, alto); gl.uniform1f(u.W, brillo); gl.uniform1f(u.P, 1 - k); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); const x = c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(cv, 0, 0); return true; };
+  // --- la lámina: canvas 2D (sirve en cualquier celular). La hoja se dibuja en tiras sobre una curva: lo pegado, lo que dobla y lo que sigue en el aire.
+  // k: cuánto va pegado (0 a 1) · ang: qué tan parada va la parte suelta · r: radio de la curva · alto: distancia al papel · brillo: 0 a 1 cruza la hoja
+  const MAR = .5, tinte = (t, color) => { const c = document.createElement('canvas'); c.width = t.width; c.height = t.height; const x = c.getContext('2d'); x.drawImage(t, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c; };
+  const sombra = document.createElement('canvas');
+  const lamina = (d, { k, ang = 0, r = .2, dir, alto = 0, brillo = 1 }) => { try { if (!d.offsetWidth) return false; const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(d.offsetWidth * dpr), T = cara2d(d, w), al = Math.round(w * AL / AN);
+    if (d._de !== T) { d._de = T; d._osc = tinte(T, '#3a1020'); d._rev = tinte(T, '#f6efee'); }
+    let c = d.querySelector('.lam'); if (!c) { c = document.createElement('canvas'); c.className = 'lam'; c.setAttribute('aria-hidden', 'true'); d.append(c); }
+    const W = Math.round(w * (1 + 2 * MAR)), H = Math.round(al + 2 * MAR * w); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; c.style.cssText = `left:${-MAR * 100}%;top:${-MAR * AN / AL * 100}%;width:${(1 + 2 * MAR) * 100}%;height:${(1 + 2 * MAR * AN / AL) * 100}%`; }
+    const x = c.getContext('2d'); if (!x) return false; const n = Math.hypot(...dir), dx = dir[0] / n, dy = dir[1] / n, tita = Math.atan2(dy, dx), E = (Math.abs(dx) * T.width + Math.abs(dy) * T.height) / 2, s = -E + 2 * E * k, R = r * w, A = Math.max(0, ang), LEJOS = w * 3.4;
+    // dónde cae cada punto de la hoja
+    const pos = a => { if (a <= s || A < .002) return [a, 0, 0]; const b = a - s; if (b < R * A) return [s + R * Math.sin(b / R), R * (1 - Math.cos(b / R)), b / R]; return [s + R * Math.sin(A) + (b - R * A) * Math.cos(A), R * (1 - Math.cos(A)) + (b - R * A) * Math.sin(A), A]; };
+    const paso = Math.max(3, E / 26), tiras = []; if (s > -E) tiras.push([-E, Math.min(s, E)]); for (let a = Math.max(-E, s); a < E; a += paso) tiras.push([a, Math.min(E, a + paso)]);
+    const pinta = (g, img, a0, a1, u0, u1, p, esc, ox, oy) => { if (Math.abs(u1 - u0) < .15) return; const sx = (u1 - u0) / (a1 - a0), q = .7 / Math.max(.2, Math.abs(sx)); g.setTransform(esc, 0, 0, esc, (W / 2 + ox) * esc, (H / 2 + oy) * esc); g.rotate(tita); g.translate(u0, 0); g.scale(sx, p); g.translate(-a0, 0); g.save(); g.beginPath(); g.rect(a0 - q, -E * 3, a1 - a0 + 2 * q, E * 6); g.clip(); g.rotate(-tita); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore(); };
+    const G = tiras.map(([a0, a1]) => { const [u0, z0] = pos(a0), [u1, z1] = pos(a1), f = pos((a0 + a1) / 2)[2], p0 = 1 + (z0 + alto * w) / LEJOS, p1 = 1 + (z1 + alto * w) / LEJOS; return { a0, a1, u0: u0 * p0, u1: u1 * p1, p: (p0 + p1) / 2, z: (z0 + z1) / 2 + alto * w, f, v0: u0, v1: u1 }; });
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
+    // sombra: chiquita y luego ampliada, así queda difusa en todos los navegadores
+    for (const [e, fz] of [[.22, .2], [.07, .24]]) { sombra.width = Math.ceil(W * e); sombra.height = Math.ceil(H * e); const g = sombra.getContext('2d'); for (const t of G) { const lejos = t.z / w; g.globalAlpha = e < .1 ? Math.min(1, lejos * 3) : Math.max(0, 1 - lejos * 4); if (g.globalAlpha > .01) pinta(g, d._osc, t.a0, t.a1, t.v0, t.v1, 1, e, w * .008 + t.z * .16, w * .022 + t.z * .34); } x.globalAlpha = fz; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(sombra, 0, 0, W, H); }
+    // luz: un degradado a lo largo de la curva, pintado sobre la hoja antes de doblarla
+    const tono = (base, atras) => { const o = document.createElement('canvas'); o.width = T.width; o.height = T.height; const g = o.getContext('2d'); g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-atop'; const cx = T.width / 2, cy = T.height / 2, gr = () => g.createLinearGradient(cx - dx * E, cy - dy * E, cx + dx * E, cy + dy * E), N = 40, os = gr(), cl = gr(), L = E * (-1.3 + 2.6 * brillo);
+      for (let i = 0; i <= N; i++) { const a = -E + 2 * E * i / N, F = pos(a)[2], q = atras ? .04 + .3 * Math.max(0, 1 - Math.abs(F - Math.PI / 2) / .5) : .17 * Math.sin(Math.min(F, Math.PI / 2)) ** 1.5; os.addColorStop(i / N, "rgba(58,16,32," + (q.toFixed(3)) + ")");
+        const b = (atras ? 0 : .6 * Math.exp(-(((F - .45) / .2) ** 2)) * Math.min(1, A * 2)) + (brillo > 0 && brillo < 1 && a <= s ? .5 * Math.exp(-(((a - L) / (E * .13)) ** 2)) : 0); cl.addColorStop(i / N, "rgba(255,255,255," + (Math.min(.75, b).toFixed(3)) + ")"); }
+      for (const z of [os, cl]) { g.fillStyle = z; g.fillRect(0, 0, o.width, o.height); } return o; };
+    const plana = A < .002 && (brillo <= 0 || brillo >= 1), frente = plana ? T : tono(T, 0), dorso = A > Math.PI / 2 ? tono(d._rev, 1) : null; x.globalAlpha = 1;
+    for (const t of G) pinta(x, t.f > Math.PI / 2 && dorso ? dorso : frente, t.a0, t.a1, t.u0, t.u1, t.p, 1, 0, 0);
+    x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0); d.classList.add('gl'); return true; } catch (e) { console.warn(e); d.querySelector('.lam')?.remove(); d.classList.remove('gl', 'espera'); d.style.opacity = ''; return false; } };
   document.fonts?.load?.('600 16px Inter').then(() => { LETRA = 1; document.querySelectorAll('.peg.gl').forEach(d => d._ocupa || d.classList.contains('espera') || quieta(d)); }).catch(() => {});
-  const quieta = d => lamina(d, { k: 1, r: .1, dir: [.6, .8], alto: 0, brillo: 1 });
+  const quieta = d => lamina(d, { k: 1, dir: [.6, .8] });
   // el nombre se achica hasta caber en la almohadilla
-  const cabe = el => { const b = el.querySelector('b'); if (!b || !el.offsetWidth) return; let t = Math.min(15, el.offsetWidth * .068); b.style.fontSize = t + 'px'; while (t > 7 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1)) b.style.fontSize = (t -= .5) + 'px'; quieta(el); };
+  const cabe = el => { const b = el.querySelector('b'); if (!b || !el.offsetWidth) return; let t = Math.min(14, el.offsetWidth * .063); b.style.fontSize = t + 'px'; while (t > 7 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1)) b.style.fontSize = (t -= .5) + 'px'; quieta(el); };
   const pegatina = n => { const d = document.createElement('div'); d.className = 'peg'; d.innerHTML = `<div class="cara">${CARA}<b></b></div>${REVES}`; d.querySelector('b').textContent = n; return d; };
-  // se pega como un sticker de vinilo: toca por una esquina, se va alisando y al final se aprieta
-  const pega = (d, ms = 1750) => new Promise(ok => { d.classList.remove('espera'); if (quieto) return ok(); const v = d._v = (d._v || 0) + 1, dir = d._dir ??= [.5 + Math.random() * .3, .8]; let t0;
-    const paso = t => { if (d._v !== v) return ok(); t0 ??= t; const q = Math.min(1, (t - t0) / ms), llega = Math.min(1, q / .24), e = Math.max(0, (q - .16) / .84), k = e < .5 ? 2 * e * e : 1 - (2 - 2 * e) ** 2 / 2;
-      if (!lamina(d, { k: .16 + .84 * k, r: .17 - .06 * k, dir, alto: (1 - llega) ** 2, brillo: q })) return ok(); d.style.opacity = Math.min(1, q * 9);
-      if (q < 1) return requestAnimationFrame(paso); d.style.opacity = ''; quieta(d); d.animate([{ transform: 'scale(1)' }, { transform: 'scale(.965)' }, { transform: 'scale(1)' }], { duration: 240, easing: 'ease-out' }); ok(); };
+  // se pega como un sticker de vinilo: baja sostenido de una punta, toca el papel, se va acostando y el dedo lo alisa
+  const suave = t => t * t * (3 - 2 * t), tramo = (q, a, b) => suave(Math.max(0, Math.min(1, (q - a) / (b - a))));
+  const pega = (d, ms = 1900) => new Promise(ok => { d.classList.remove('espera'); if (quieto) { quieta(d); return ok(); } const v = d._v = (d._v || 0) + 1, dir = [.55, .84]; let t0;
+    const paso = t => { if (d._v !== v) return ok(); t0 ??= t; const q = Math.min(1, (t - t0) / ms), baja = tramo(q, 0, .26), k = .1 + .9 * tramo(q, .2, .76), ang = 1.12 * (1 - tramo(q, .18, .76));
+      if (!lamina(d, { k, ang, r: .34, dir, alto: .3 * (1 - baja), brillo: tramo(q, .66, 1) })) return ok(); d.style.opacity = Math.min(1, q * 10);
+      if (q < 1) return requestAnimationFrame(paso); d.style.opacity = ''; quieta(d); ok(); };
     requestAnimationFrame(paso); });
-  // al acercarse, la esquina se levanta; al tocarlo, se despega y se vuelve a pegar
-  const levanta = d => { if (quieto) return; let k = 1, meta = 1, corre = 0; const paso = () => { k += (meta - k) * .14; if (d._ocupa) { corre = 0; k = meta = 1; return; } if (Math.abs(k - meta) < .002) { k = meta; corre = 0; if (k === 1) return quieta(d); } lamina(d, { k, r: .1, dir: [.62, .78], alto: 0, brillo: 1 }); if (corre) requestAnimationFrame(paso); }, ve = m => { meta = m; if (!corre && !d._ocupa) { corre = 1; requestAnimationFrame(paso); } };
-    d.addEventListener('pointerenter', e => e.pointerType === 'mouse' && ve(.77)); d.addEventListener('pointerleave', () => ve(1)); d.addEventListener('click', async () => { if (d._ocupa) return; d._ocupa = 1; d._dir = [.62, .78]; await pega(d, 1300); d._ocupa = 0; }); };
+  // con el mouse se levanta la punta; al tocarlo, se despega y se vuelve a pegar
+  const levanta = d => { if (quieto) return; let k = 0, meta = 0, corre = 0; const paso = () => { if (d._ocupa) { corre = k = meta = 0; return; } k += (meta - k) * .16; if (Math.abs(k - meta) < .004) { k = meta; corre = 0; if (!k) return quieta(d); } lamina(d, { k: 1 - .34 * k, ang: 1.15 * k, r: .3, dir: [.55, .84] }); if (corre) requestAnimationFrame(paso); }, ve = m => { meta = m; if (!corre && !d._ocupa) { corre = 1; requestAnimationFrame(paso); } };
+    d.addEventListener('pointerenter', e => e.pointerType === 'mouse' && ve(1)); d.addEventListener('pointerleave', () => ve(0)); d.addEventListener('click', async () => { if (d._ocupa) return; d._ocupa = 1; await pega(d, 1600); d._ocupa = 0; }); };
   const CLAVE = 'huellitas-mias', mias = () => { try { return JSON.parse(localStorage.getItem(CLAVE)) || []; } catch { return []; } };
   const ul = document.querySelector('#huellas ul');
   // Nombres confirmados por la fundación: uno por línea en huellas.csv, o el enlace CSV de una hoja de Google.
   const HUELLAS = 'huellas.csv', EJEMPLO = 'María Fernanda López'; let conf = [];
-  const pone = (n, nota) => { const li = document.createElement('li'), p = pegatina(n); levanta(p); li.append(p); if (nota) { const s = document.createElement('small'); s.textContent = nota; li.append(s); } return li; };
-  // siempre cinco: si hay más nombres, se pasan por páginas
-  const nav = document.createElement('nav'); nav.className = 'hojas'; nav.setAttribute('aria-label', 'Más huellas'); ul.after(nav); let hoja = 0; const POR = 5;
-  const arma = () => { const T = [...mias().reverse().map(n => [n, 'Tu huella']), ...conf.map(n => [n]), ...(conf.length ? [] : [[EJEMPLO, 'Ejemplo']])], n = Math.floor(T.length / POR) + 1; hoja = Math.min(hoja, n - 1);
-    ul.replaceChildren(...T.slice(hoja * POR, (hoja + 1) * POR).map(x => pone(...x)));
-    for (let i = 0; ul.children.length < POR; i++) { const li = document.createElement('li'); li.className = 'hueco'; li.innerHTML = `<button ${i ? 'aria-label="Dejar mi huella"' : ''}>${HUECO}${i ? '' : '<b>Pon la tuya</b>'}</button>`; li.firstChild.onclick = () => aporta(); ul.append(li); }
-    nav.hidden = n < 2; nav.replaceChildren(...(n < 2 ? [] : [...Array(n)].map((_, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.setAttribute('aria-label', 'Página ' + (i + 1)); if (i === hoja) b.setAttribute('aria-current', 'page'); b.onclick = () => { hoja = i; arma(); }; return b; })));
-    ul.querySelectorAll('.peg').forEach(cabe); };
-  const entra = () => { if (quieto) return; let cola = 0; const o = new IntersectionObserver(es => es.forEach(({ target: x, isIntersecting: v }) => { if (!v) return; o.unobserve(x); setTimeout(() => { cola--; pega(x); }, 260 * cola++); }), { rootMargin: '0px 0px -12% 0px' }); ul.querySelectorAll('.peg').forEach(x => { x.classList.add('espera'); o.observe(x); }); };
+  // una grande, la escogida, y cinco abajo; si hay más nombres, se pasan por páginas
+  const caja = document.createElement('div'), nota = document.createElement('p'); caja.className = 'grande'; nota.className = 'nota'; ul.before(caja, nota);
+  const nav = document.createElement('nav'); nav.className = 'hojas'; nav.setAttribute('aria-label', 'Más huellas'); ul.after(nav); let hoja = 0, sel = 0, V = []; const POR = 5;
+  const muestra = (anima = 1) => { const it = V[sel]; caja.innerHTML = HUECO; [...ul.children].forEach((li, i) => li.firstChild.setAttribute('aria-pressed', i === sel)); if (it) { const p = pegatina(it[0]); caja.append(p); levanta(p); cabe(p); nota.textContent = it[1] || ''; if (anima && !quieto) { p._ocupa = 1; p.classList.add('espera'); pega(p).then(() => p._ocupa = 0); } return p; }
+    const b = document.createElement('button'); b.textContent = 'Pon la tuya'; b.onclick = () => aporta(); caja.append(b); nota.textContent = ''; };
+  const arma = () => { const T = [...mias().reverse().map(n => [n, 'Tu huella']), ...conf.map(n => [n]), ...(conf.length ? [] : [[EJEMPLO, 'Ejemplo']])], n = Math.floor(T.length / POR) + 1; hoja = Math.min(hoja, n - 1); V = T.slice(hoja * POR, (hoja + 1) * POR); sel = Math.min(sel, V.length);
+    ul.replaceChildren(...[...Array(POR)].map((_, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.innerHTML = V[i] ? CARA : HUECO; b.setAttribute('aria-label', V[i] ? 'Huella de ' + V[i][0] : 'Espacio para tu huella'); if (!V[i]) li.className = 'hueco'; b.onclick = () => { sel = i; muestra(); }; li.append(b); return li; }));
+    nav.hidden = n < 2; nav.replaceChildren(...(n < 2 ? [] : [...Array(n)].map((_, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.setAttribute('aria-label', 'Página ' + (i + 1)); if (i === hoja) b.setAttribute('aria-current', 'page'); b.onclick = () => { hoja = i; sel = 0; arma(); }; return b; })));
+    return muestra(0); };
+  const entra = () => { const p = caja.querySelector('.peg'); if (quieto || !p) return; const o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; o.disconnect(); muestra(); }, { threshold: .6 }); o.observe(caja); };
   window.pegatina = pegatina; window.cabeNombre = cabe;
   // tras dar el aporte: guarda la huella en este equipo, baja al muro y la pega
-  window.pegaMia = async n => { const M = mias(); M.push(n); try { localStorage.setItem(CLAVE, JSON.stringify(M.slice(-20))); } catch {} hoja = 0; arma(); const p = ul.querySelector('.peg'); if (!quieto) p.classList.add('espera'); p.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' }); await new Promise(r => setTimeout(r, quieto ? 0 : 1100)); await pega(p, 1300); };
-  fetch(HUELLAS, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '').then(t => { conf = t.split(/\r?\n/).slice(1).map(l => (l.match(/^\s*"((?:[^"]|"")*)"/)?.[1].replace(/""/g, '"') ?? l.split(',')[0]).trim().slice(0, 45)).filter(Boolean).slice(-60).reverse(); arma(); entra(); document.fonts?.ready.then(() => ul.querySelectorAll('.peg').forEach(cabe)); });
+  window.pegaMia = async n => { const M = mias(); M.push(n); try { localStorage.setItem(CLAVE, JSON.stringify(M.slice(-20))); } catch {} hoja = sel = 0; const p = arma(); if (!quieto) p.classList.add('espera'); p.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' }); await new Promise(r => setTimeout(r, quieto ? 0 : 1100)); await pega(p); };
+  fetch(HUELLAS, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '').then(t => { conf = t.split(/\r?\n/).slice(1).map(l => (l.match(/^\s*"((?:[^"]|"")*)"/)?.[1].replace(/""/g, '"') ?? l.split(',')[0]).trim().slice(0, 45)).filter(Boolean).slice(-60).reverse(); arma(); entra(); document.fonts?.ready.then(() => caja.querySelectorAll('.peg').forEach(p => p._ocupa || p.classList.contains('espera') || cabe(p))); });
   let w = innerWidth; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; arma(); } });
 })();
